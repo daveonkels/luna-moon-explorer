@@ -73,4 +73,22 @@ Set `LUNA_PORT=3030` to request a different port. If the requested port is busy,
 
 The Mac launcher also supports Python 3 with manual page refresh. With neither runtime available, it opens the HTML file directly. Keep the `moon-data` and `brand` directories alongside the HTML.
 
+## Publishing on Cloudflare
+
+Luna uses a static-assets Worker named `luna-moon-explorer`. The Git repository root contains `wrangler.jsonc`. It maps `dist/` to [luna.onk.io](https://luna.onk.io/) and keeps the [workers.dev address](https://luna-moon-explorer.daveonkels.workers.dev/) available.
+
+Every push to `main` starts a Cloudflare Workers Build. Preview builds are disabled. The production build runs the checks below and only deploys if both commands succeed. You can run them locally before pushing.
+
+```sh
+node moon-data/check.cjs
+node build-site.mjs
+```
+
+The output contains only the runtime files and Cloudflare headers. Builds that receive `WORKERS_CI_COMMIT_SHA` add an `X-Luna-Commit` response header. Compare it with the expected GitHub revision after a deployment.
+
+```sh
+git rev-parse origin/main
+curl -fsSI https://luna.onk.io/ | grep -i '^x-luna-commit:'
+```
+
 [Data sources and model notes](moon-data/README.md)
