@@ -4,6 +4,7 @@ import argparse
 import base64
 import gzip
 import json
+import re
 from pathlib import Path
 import zlib
 
@@ -41,6 +42,9 @@ def payload(path):
 def export(output):
     folder = Path(__file__).resolve().parent
     html = (folder.parent / "index.html").read_text(encoding="utf-8")
+    # A downloaded single file has no companion manifest or home-screen assets.
+    html = re.sub(r'<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\n', '', html)
+    html = html.replace('</head>', '<link rel="icon" type="image/png" href="brand/luna.png">\n</head>')
     icon = base64.b64encode((folder.parent / "brand/luna.png").read_bytes()).decode("ascii")
     html = html.replace('"brand/luna.png"', f'"data:image/png;base64,{icon}"')
     datasets = []

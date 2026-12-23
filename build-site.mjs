@@ -3,6 +3,7 @@ import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileS
   renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assetType } from './site-assets.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const dist = join(root, 'dist');
@@ -18,7 +19,6 @@ const headers = marker + `/*
 ` + (revision ? `  X-Luna-Commit: ${revision}\n` : '');
 
 const directories = new Set(['moon-data', 'moon-data/tiles', 'brand']);
-const asset = /^(?:index\.html|moon-data\/(?:[a-z0-9_-]+|tiles\/\d+)\.js|brand\/[a-z0-9_-][a-z0-9_.-]*\.(?:png|jpe?g|webp))$/i;
 function files(base, folder = '') {
   const paths = [];
   for (const entry of readdirSync(join(base, folder), { withFileTypes: true })) {
@@ -26,7 +26,7 @@ function files(base, folder = '') {
     if (directories.has(path)) {
       if (!entry.isDirectory()) throw Error('Expected a real directory: ' + path);
       paths.push(...files(base, path));
-    } else if (asset.test(path) || (base === dist && path === '_headers')) {
+    } else if (assetType(path) || (base === dist && path === '_headers')) {
       if (!entry.isFile()) throw Error('Expected a regular file: ' + path);
       paths.push(path);
     } else if (base === dist) {
@@ -49,6 +49,13 @@ const paths = files(root);
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 for (const [, src] of html.matchAll(/<script\s+src=["'](moon-data\/[^"']+)["']/g)) {
   if (!paths.includes(src)) throw Error('Missing runtime script: ' + src);
+}
+for (const [, href] of html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]* href="([^"]+)"/g)) {
+  if (!paths.includes(href)) throw Error('Missing site icon or manifest: ' + href);
+}
+const manifest = JSON.parse(readFileSync(join(root, 'site.webmanifest'), 'utf8'));
+for (const { src, type } of manifest.icons) {
+  if (!paths.includes(src) || assetType(src) !== type) throw Error('Invalid manifest icon: ' + src);
 }
 const staging = mkdtempSync(join(root, '.luna-dist-'));
 try {

@@ -5,6 +5,7 @@ import { lstat, readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { assetType } from './site-assets.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const address = '127.0.0.1';
@@ -19,7 +20,6 @@ const server = createServer(async (req,res) => {
   }
   if (!['GET','HEAD'].includes(req.method)) { res.writeHead(405).end(); return; }
   const route = req.url.split('?')[0];
-  if (route === '/favicon.ico') { res.writeHead(204).end(); return; }
   if (route === '/__luna_updates') {
     res.writeHead(200, {'Content-Type':'text/event-stream'});
     res.write(': connected\n\n');
@@ -35,14 +35,11 @@ const server = createServer(async (req,res) => {
       res.end(html.replace('</body>',refresh+'</body>'));
       return;
     }
-    const image = /^\/brand\/[a-z0-9_-]+\.(png|jpg)$/i.exec(route);
-    if (!image && !/^\/moon-data\/(?:tiles\/\d+|[a-z0-9_-]+)\.js$/i.test(route)) {
-      res.writeHead(404).end();return;
-    }
+    const mime = route.startsWith('/') && assetType(route.slice(1));
+    if (!mime) { res.writeHead(404).end();return; }
     const path = join(root,route);
     const stat = await lstat(path);
     if (!stat.isFile()) { res.writeHead(404).end();return; }
-    const mime = image ? (image[1]==='png'?'image/png':'image/jpeg') : 'text/javascript; charset=utf-8';
     res.writeHead(200,{'Content-Type':mime,'Content-Length':stat.size});
     createReadStream(path).on('error',()=>res.destroy()).pipe(res);
   } catch { res.writeHead(404).end(); }

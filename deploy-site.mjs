@@ -3,8 +3,9 @@
 // https://developers.cloudflare.com/workers/static-assets/direct-upload/
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assetType } from './site-assets.mjs';
 
 const { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: token,
   WORKERS_CI_BRANCH: branch, WORKERS_CI_COMMIT_SHA: sha } = process.env;
@@ -18,13 +19,11 @@ const dist = join(root, assets.directory);
 const headers = readFileSync(join(dist, '_headers'), 'utf8');
 if (!headers.includes(`X-Luna-Commit: ${sha}\n`)) throw Error('Rebuild dist for this commit before deploying');
 
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const manifest = {}, files = new Map();
 for (const path of readdirSync(dist, { recursive: true })) {
   if (['moon-data', 'moon-data/tiles', 'brand', '_headers'].includes(path)) continue;
-  const type = mime[extname(path).toLowerCase()];
-  if (!type || !/^(index\.html|moon-data\/|brand\/)/.test(path)) throw Error('Unexpected static file: ' + path);
+  const type = assetType(path);
+  if (!type) throw Error('Unexpected static file: ' + path);
   const bytes = readFileSync(join(dist, path));
   // Use the API's 32-hex-character content ID. Distinguish MIME types too.
   const hash = createHash('sha256').update(type).update(bytes).digest('hex').slice(0, 32);

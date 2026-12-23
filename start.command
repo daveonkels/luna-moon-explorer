@@ -13,9 +13,12 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import errno, re, subprocess, sys
 class Luna(SimpleHTTPRequestHandler):
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map, '.ico':'image/x-icon',
+                    '.webmanifest':'application/manifest+json'}
     def send_head(self):
         path=urlsplit(self.path).path
-        if path not in ('/', '/index.html', '/brand/luna.png', '/brand/orbit.jpg') and not re.fullmatch(r'/moon-data/(?:tiles/\d+|[a-z0-9_-]+)\.js',path):
+        if path not in ('/', '/index.html', '/favicon.ico', '/apple-touch-icon.png', '/site.webmanifest') and not re.fullmatch(
+            r'/brand/[a-z0-9_-]+\.(?:png|jpg)|/moon-data/(?:tiles/\d+|[a-z0-9_-]+)\.js',path):
             return self.send_error(404)
         return super().send_head()
 try:
