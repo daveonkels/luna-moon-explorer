@@ -1,0 +1,10 @@
+/dist/
+/.luna-dist-*/
+/.luna-project
+/Luna.html
+.DS_Store
+__pycache__/
+.env
+.env.*
+.wrangler/
+node_modules/

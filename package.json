@@ -1,0 +1,14 @@
+{
+  "name": "luna-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Luna lunar explorer with measured LRO terrain and an interactive sky",
+  "scripts": {
+    "dev": "node dev.mjs --open",
+    "start": "node dev.mjs",
+    "test": "node moon-data/check.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

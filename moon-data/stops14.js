@@ -1,0 +1,201 @@
+// Fra Mauro. Use the same LROC APOLLO_14.ZIP and origin as walks.js.
+// Invert the .PRJ on the 1,737,400 m sphere, then project on east and
+// north at EQUIPMENT / LM descent stage (-3.64590382, -17.47194357).
+// STATIONS supplies the geology anchors, usually the handcart (MET).
+// EQUIPMENT, TOOLS, SAMPLES, HBLADS, ALSCC and CDR/LMP_PTS locate the
+// landmarks. Photo markers locate the camera.
+// Times are inclusive windows in ground elapsed time, occasionally
+// overlapping as the crew split up. Coordinates retain one decimal
+// for alignment. Gonzales et al. estimate 1 m with video,
+// up to 5 m or 8 m without it on EVAs 1 and 2, and timing errors of ~1 min.
+// https://www.hou.usra.edu/meetings/planetdata2021/pdf/7062.pdf
+(()=>{
+  const alsj='https://www.apollojournals.org/alsj/a14/';
+  const map=['LROC · Apollo 14 mapping data','https://data.lroc.im-ldi.com/lroc/view_rdr/SHAPEFILE_APOLLO_14'];
+  const study=['Gonzales et al. · Mapping accuracy','https://www.hou.usra.edu/meetings/planetdata2021/pdf/7062.pdf'];
+  const localMap=['USGS · Antares and ALSEP',alsj+'a14-usgs-LM-ALSEP.jpg'];
+  const chapters=['a14-prelim1','a14.alsepoff','a14.alsepdep','a14-clsout1',
+    'a14.staA','a14.tocone','a14.conegeo','a14.trvstaf','a14.stafg','a14.clsout2'];
+  const refs=(chapter,get,...links)=>[
+    ['Crew at '+get,alsj+chapters[chapter]+'.html#'+get.replaceAll(':','')],...links,map
+  ];
+  // The selected frames are from magazines 64, 66, 67, 68 and 77.
+  const photo=(n,label)=>{
+    const magazine=n<=9201?64:n<=9337?66:n<=9393?67:n<=9492?68:77;
+    return [label+' · AS14-'+magazine+'-'+n,alsj+'images14.html#'+n];
+  };
+  const sample=n=>['Lunar Sample Atlas · '+n,'https://www.lpi.usra.edu/lunar/samples/atlas/detail/?mission=Apollo+14&sample='+n];
+  // Schwagmeier's segment maps in the Journal give terrain and narrative
+  // context. For coordinates prefer the newer LROC fixes throughout.
+  const leg=id=>['Traverse map',alsj+'a14eva2part'+id+'.jpg'];
+  const stops=[
+    // EVA 1. Mitchell shot 9229 and 9230 from inside Antares.
+    {name:'Antares · First steps',eva:1,p:[-2.9,-.1],time:['113:51:20','113:59:45'],
+      note:'Shepard stepped backward off the west footpad. Mitchell photographed him through the window before descending. The steps follow the TV reconstruction.',
+      refs:refs(0,'113:51:26',photo(9229,'Window view'),study),
+      landmarks:[['First step',[-2.9,-.1]],['Mitchell joins Shepard',[1.5,4.3]]]},
+    {name:'Contingency sample and TV',eva:1,p:[-9.1,8.2],time:['114:00:07','114:10:50'],
+      note:'Mitchell gathered the first soil and rocks, including sample 14001. Shepard carried the TV camera north. The sample marker represents the collection area.',
+      refs:refs(0,'114:02:46',localMap),
+      landmarks:[['First sample',[-9.1,8.2]],['TV camera',[.7,23]],['Equipment table',[-1.1,2]]]},
+    {name:'Solar wind and S-band',eva:1,p:[.8,8.9],time:['114:11:38','114:24:47'],
+      note:'Mitchell set up the solar wind foil southwest of Antares, then helped Shepard align the dish north of the module. Equipment positions are approximate.',
+      refs:refs(0,'114:13:41',photo(9198,'Foil on EVA 2')),
+      landmarks:[['Solar wind foil',[-8.7,-7]],['S-band antenna',[.8,8.9]],['First dish site',[.7,11.4]]]},
+    {name:'Flag portraits',eva:1,p:[-6.9,4.1],time:['114:39:31','114:46:35'],
+      note:'The crew traded the Hasselblad for portraits beside the flag. Frames 9231–32 show Shepard and 9233 shows Mitchell. Camera positions are reconstructed.',
+      refs:refs(0,'114:44:03',photo(9231,'Shepard'),photo(9233,'Mitchell')),
+      landmarks:[['Flag',[-6.9,4.1]],['9231',[-.5,2.8]],['9232–33',[1.5,4.4]]]},
+    {name:'Antares · Three panoramas',eva:1,p:[8.3,9.7],time:['114:47:28','114:59:49'],
+      note:'Shepard circled Antares, photographing the footpads and engine between panoramas. The three estimated viewpoints use the crew’s clock positions around the module.',
+      refs:refs(0,'114:48:25',photo(9236,'4 o’clock'),photo(9271,'8 o’clock'),photo(9294,'12 o’clock')),
+      landmarks:[['4 o’clock · 9236',[8.3,9.7]],['8 o’clock · 9271',[.1,-12.6]],
+        ['12 o’clock · 9294',[-15.7,2]],['Engine views',[4,1.2]]]},
+    {name:'Handcart and ALSEP offload',eva:1,p:[3.4,-4.2],time:['115:00:26','115:23:13'],
+      note:'The crew unfolded the two-wheeled cart and unloaded the experiment packages southeast of Antares. The TV camera moved twice. Markers show selected setup positions.',
+      refs:refs(1,'115:09:08',localMap),
+      landmarks:[['Cart unfolded',[-2.2,6.6]],['Packages',[3.4,-4.2]],['Cart parked',[.5,-6]],['TV camera',[12.7,-2.1]]]},
+    {name:'Carrying the experiments',eva:1,p:[-90.3,35.7],time:['115:43:30','116:00:38'],
+      note:'Mitchell carried two packages on a bar while Shepard pulled the cart west. Their mapped pauses are approximate, especially beyond the reach of the TV camera.',
+      refs:refs(1,'115:47:00',localMap),
+      landmarks:[['First rest',[-31.7,25.4]],['Halfway',[-90.3,35.7]],['Site check',[-162.6,47.3]]]},
+    {name:'ALSEP · Central station',eva:1,p:[-173.4,51.9],time:['116:00:38','116:46:54'],
+      note:'The crew connected the generator and deployed instruments around the central station. Installation records and later photographs constrain this compact layout.',
+      refs:refs(2,'116:05:40',photo(9363,'Seismometer'),photo(9366,'Generator'),localMap),
+      landmarks:[['Central station',[-173.4,51.9]],['Generator',[-169.8,51.9]],['Seismometer',[-173.8,54.8]],
+        ['Ion detector',[-161.2,44.5]],['Cart',[-174.3,45.3]]]},
+    {name:'ALSEP · Seismic line',eva:1,p:[-170,4.3],time:['116:48:01','117:32:02'],
+      note:'Mitchell laid three geophones south of the station, then worked back with the seismic thumper. The markers show the mapped sensors and the first and last test sites.',
+      refs:refs(2,'117:02:22',photo(9374,'Geophone line'),localMap),
+      landmarks:[['Geophone 1',[-174.1,47.1]],['Geophone 2',[-170,4.3]],['Geophone 3',[-165.7,-39.5]],
+        ['First test',[-164,-39.3]],['Last test',[-175.5,49.5]]]},
+    {name:'ALSEP · Laser reflector',eva:1,p:[-202.8,52.4],time:['117:01:11','117:07:08'],
+      note:'Shepard carried the laser reflector west of the central station. His later photographs, frames 9385–87, help locate the deployed array.',
+      refs:refs(2,'117:03:52',photo(9387,'Reflector and Antares'),localMap),
+      landmarks:[['Reflector',[-202.8,52.4]],['Cover',[-202.4,55.1]],['Cart',[-174.3,45.3]]]},
+    {name:'ALSEP · Photo survey',eva:1,p:[-173.7,57.7],time:['117:12:05','117:31:52'],
+      note:'Shepard photographed the instruments as Mitchell worked along the seismic line. These camera positions group the 27 frames from 9361 to 9387.',
+      refs:refs(2,'117:12:00',photo(9371,'Ion detector'),photo(9385,'Laser reflector')),
+      landmarks:[['9363 · Seismometer',[-173.7,57.7]],['9371 · Ions',[-160.4,44.9]],
+        ['9374 · Seismic line',[-173.1,43.8]],['9385–87 · Reflector',[-201.7,53.9]]]},
+    {name:'Comprehensive sample',eva:1,p:[-129.4,51.1],time:['117:40:46','117:49:21'],
+      note:'Shepard marked a circle and photographed it toward Antares and ALSEP. The soil and rock collections share one estimated map point, including samples 14250 and 14165.',
+      refs:refs(3,'117:41:52',photo(9388,'Toward Antares'),photo(9389,'Toward ALSEP')),
+      landmarks:[['Sample area',[-129.4,51.1]],['Photos 9388–89',[-132.5,52]],['Cart',[-133.7,51.1]]]},
+    {name:'Football-sized rocks',eva:1,p:[-89.1,41.3],time:['117:48:18','117:52:16'],
+      note:'Shepard picked up two large breccias near the same crater on the walk home. Two stereo pairs document the approximate collection sites.',
+      refs:refs(3,'117:50:12',photo(9390,'First rock'),photo(9392,'Second rock'),sample(14304)),
+      landmarks:[['14304',[-89.1,41.3]],['14305',[-91.3,45.9]],['Camera · 9390',[-89.5,44.3]]]},
+    {name:'Antares · Bulk sample',eva:1,p:[-7,15.1],time:['117:54:22','118:03:26'],
+      note:'Both men moved northwest of Antares to collect the bulk sample before packing up. The map groups the material, including sample 14160, at one location.',
+      refs:refs(3,'117:59:54',localMap),
+      landmarks:[['Bulk sample',[-7,15.1]],['Cart',[-2.9,2.7]],['TV camera',[1.8,22]]]},
+
+    // EVA 2. Stops without a letter include the close-up pictures,
+    // pauses on the climb, the detour to Weird Rock and the split return.
+    {name:'Antares · Loading the cart',eva:2,p:[-3.2,3.5],time:['131:17:03','131:44:30'],
+      note:'The crew loaded tools and cameras near the ladder, then collected the portable magnetometer from the opposite side of Antares. The cart markers show successive positions.',
+      refs:refs(4,'131:37:50',leg('01_lm_a')),
+      landmarks:[['Loading area',[-3.2,3.5]],['Magnetometer',[3.7,-3.4]],['Map check',[5.6,-1.5]]]},
+    {name:'Track and boot close-ups',eva:2,p:[47.9,28.9],time:['131:46:20','131:49:06'],
+      note:'While Mitchell checked the map, Shepard took stereo close-ups of the cart tread and a boot impression. The four exposures fall within one small area.',
+      refs:refs(4,'131:47:03',photo(10357,'Cart tread'),photo(10359,'Bootprint'),leg('01_lm_a')),
+      landmarks:[['10357–60',[47.9,28.9]],['Map check',[49.4,30.7]],['Terrain description',[57.7,34.5]]]},
+    {name:'Station A · Core and magnetometer',eva:2,p:[154.4,87.2],time:['131:53:40','132:27:00'],
+      note:'Mitchell measured the magnetic field and took a panorama. Shepard photographed the soil at close range and drove a core tube. The LROC map places the work west of the planned stop.',
+      refs:refs(4,'132:18:16',photo(10370,'Soil close-up'),photo(9046,'Core'),photo(9394,'Panorama'),leg('01_lm_a')),
+      landmarks:[['Magnetometer',[143.7,95.5]],['Panorama',[151.6,92.7]],['Core 14210',[157.4,82.7]],
+        ['14041–46',[159.1,91.2]],['Close-ups',[154.3,87.1]]]},
+    {name:'Station B · Bravo crater',eva:2,p:[345.4,129.9],time:['132:33:55','132:39:10'],
+      note:'Shepard photographed the landscape near the cart, then took a stereo pair before sampling the crater’s west rim. The reconstruction places the two viewpoints about 10 m apart.',
+      refs:refs(5,'132:37:35',photo(9049,'Panorama'),photo(9073,'Rim sample'),leg('02_a_b')),
+      landmarks:[['Panorama 9049–72',[345.1,127.8]],['14047–48',[335.4,128.4]],['Cart',[345.4,129.9]]]},
+    {name:'Station Bg · Fresh crater',eva:2,p:[444.9,134.6],time:['132:42:00','132:43:40'],
+      note:'Shepard knelt to collect a quick hand sample at a fresh crater. The timing and LROC route put the stop farther east than the early USGS map.',
+      refs:refs(5,'132:42:16',leg('03_b_b1')),
+      landmarks:[['14049–50',[444.2,131]],['Cart',[444.9,134.6]],['Mitchell',[445.9,135.2]]]},
+    {name:'Station B1 · Map check',eva:2,p:[628,153.2],time:['132:48:12','132:51:25'],
+      note:'The astronauts pushed the cart onto level ground. Shepard took frames 9075–97 while Mitchell checked their position. The panorama helps place this stop on the ridge.',
+      refs:refs(5,'132:48:56',photo(9075,'Panorama'),leg('03_b_b1')),
+      landmarks:[['Cart',[626.2,153.2]],['Panorama',[629.9,154.6]],['Map check',[632.8,151.5]]]},
+    {name:'Carrying the cart uphill',eva:2,p:[732.1,161.8],time:['132:53:27','132:56:54'],
+      note:'As the grade steepened, Shepard lifted the rear of the cart and the two men carried it toward Big Rock. The pickup and set-down points are reconstructed from the conversation.',
+      refs:refs(5,'132:55:55',leg('04_b1_b2')),
+      landmarks:[['Change of lead',[685.4,152.8]],['Cart lifted',[732.1,161.8]],['Big Rock stop',[766.6,172.4]]]},
+    {name:'Station B2 · Big Rock',eva:2,p:[766.6,172.4],time:['132:56:54','132:58:30'],
+      note:'Mitchell photographed Big Rock, then turned for a panorama. The markers locate the reconstructed camera positions near the cart.',
+      refs:refs(5,'132:57:09',photo(9414,'Big Rock'),photo(9415,'Panorama'),leg('04_b1_b2')),
+      landmarks:[['9414 · Big Rock',[767.9,173.5]],['Panorama',[766.7,174.9]],['Cart',[766.6,172.4]]]},
+    {name:'Cone ridge · Rest stops',eva:2,p:[911,232.2],time:['133:01:24','133:05:14'],
+      note:'The crew paused twice on the steep climb between B2 and B3. Without station photographs, the two cart positions depend on traverse timing and terrain interpretation.',
+      refs:refs(5,'133:05:14',leg('05_b2_b3'),study),
+      landmarks:[['First rest',[832.4,187.6]],['Second rest',[911,232.2]]]},
+    {name:'Station B3 · Ridge panorama',eva:2,p:[1130.1,354.4],time:['133:14:15','133:15:36'],
+      note:'Mitchell took frames 9430–42 from a rise as the crew tried to locate the rim of Cone crater. The panorama and handcart supply the two local reference points.',
+      refs:refs(5,'133:14:30',photo(9430,'Ridge panorama'),leg('05_b2_b3')),
+      landmarks:[['Panorama',[1126.6,355.3]],['Cart',[1130.1,354.4]]]},
+    {name:'Station C′ · Cone ejecta',eva:2,p:[1326.8,422],time:['133:22:28','133:40:15'],
+      note:'Shepard lost most of the loose core and scooped two layers instead. Mitchell sampled farther north and deployed the magnetometer. Photographs constrain the relative positions.',
+      refs:refs(6,'133:31:02',photo(9098,'Panorama'),photo(9123,'Core attempt'),photo(9443,'Rock sample'),leg('06_b3_cp')),
+      landmarks:[['Magnetometer',[1328.1,434.9]],['14051–52',[1327.9,429.4]],['Core attempt',[1325.6,422.9]],
+        ['14141 and 14068',[1325.1,420.5]],['Panorama',[1327,423.4]]]},
+    {name:'Station C1 · Saddle Rock',eva:2,p:[1264.2,446.1],time:['133:40:24','133:46:05'],
+      note:'Near their closest approach to Cone’s rim, Mitchell chipped Saddle Rock and Shepard collected Big Bertha, sample 14321. The nearby photographs locate the two sites approximately.',
+      refs:refs(6,'133:42:31',photo(9452,'Saddle Rock'),photo(9128,'Big Bertha'),sample(14321),leg('07_cp_c1')),
+      landmarks:[['Saddle Rock · 14082',[1266.5,454.7]],['Big Bertha',[1268.6,445]],['Cart',[1264.2,446.1]]]},
+    {name:'Station C2 · Filleted Rock',eva:2,p:[1093.7,352],time:['133:51:54','133:53:34'],
+      note:'Shepard photographed the soil banked against Filleted Rock before collecting basalt 14053. Four photographs and the cart position constrain this brief downhill stop.',
+      refs:refs(7,'133:51:57',photo(9130,'Filleted Rock'),sample(14053),leg('08_c1_c2')),
+      landmarks:[['14053',[1097.2,347.7]],['Photos 9130–33',[1097.2,350.8]],['Cart',[1093.7,352]]]},
+    {name:'Station Dg · Breccia 14311',eva:2,p:[1002.6,276],time:['133:55:42','133:56:00'],
+      note:'Mitchell picked up breccia 14311 and put it in the cart. The crew account and mapped route place the stop. There is no dedicated station photograph.',
+      refs:refs(7,'133:55:56',sample(14311),leg('09_c2_d')),
+      landmarks:[['14311',[1003.5,279.2]],['Cart',[1002.6,276]]]},
+    {name:'Station E · Crater rim',eva:2,p:[702.3,107.9],time:['134:01:03','134:01:57'],
+      note:'The crew described a crumbly rock that broke apart as they collected it. LROC places the material from bag 15-N, samples 14055–62, at one estimated point near the rim.',
+      refs:refs(7,'134:01:35',leg('10_d_e')),
+      landmarks:[['Bag 15-N',[701.7,107.1]],['Cart',[702.3,107.9]]]},
+    {name:'Weird Rock · Photo detour',eva:2,p:[446.5,12.5],time:['134:04:30','134:05:10'],
+      note:'Shepard left the cart to take three views of Weird Rock while Mitchell continued toward Station F. The markers show the estimated camera positions.',
+      refs:refs(7,'134:05:11',photo(9134,'Weird Rock'),leg('11_e_f')),
+      landmarks:[['9134',[450.7,10.5]],['9135–36',[446.5,12.5]],['Cart pause',[475.2,-4.4]]]},
+    {name:'Station F · Weird crater',eva:2,p:[372.4,-28.3],time:['134:05:42','134:09:28'],
+      note:'Shepard took his panorama east of the cart while Mitchell sampled near Weird crater. The estimated photo and collection sites are about 31 m apart.',
+      refs:refs(8,'134:06:47',photo(9137,'Panorama'),sample(14066),leg('11_e_f')),
+      landmarks:[['14066–67',[366.6,-27.9]],['Cart',[372.4,-28.3]],['Panorama',[396.6,-35.1]]]},
+    {name:'Station G · Trench and cores',eva:2,p:[251.6,-42.7],time:['134:11:02','134:46:54'],
+      note:'East of North Triplet, Shepard dug a trench while Mitchell tried two core sites. Photos locate the work areas more clearly than the routes between them.',
+      refs:refs(8,'134:11:12',photo(9158,'Trench'),photo(9454,'First core'),sample(14230),leg('12_f_g')),
+      landmarks:[['Trench · 14240',[245.1,-48]],['Core 14220',[254.9,-47.4]],['Core 14230',[255.6,-38.7]],
+        ['14306',[252.2,-48.3]],['Panorama',[247.3,-44.3]]]},
+    // LROC HBLADS assigns 9465–67 to magazine 64. ALSJ identifies
+    // Mitchell's frames as AS14-68-9465 to 9467. Use the library IDs.
+    {name:'Station G1 · North Triplet',eva:2,p:[181.3,-26.8],time:['134:49:20','134:51:45'],
+      note:'Mitchell photographed the rim sample area and Shepard took a locator toward Antares. Samples 14301 and 14313 were collected within the same small patch.',
+      refs:refs(9,'134:50:13',photo(9465,'Sample area'),photo(9188,'Locator'),sample(14301),leg('13_g_g1')),
+      landmarks:[['14301 and 14313',[180.6,-27.6]],['Locator 9188',[184.8,-28.2]],['Cart',[181.3,-26.8]]]},
+    // After returning to Antares, Mitchell and Shepard split up.
+    {name:'Station H · Turtle Rock',eva:2,p:[-43,74.9],time:['134:56:35','135:03:11'],
+      note:'Mitchell sampled two boulders northwest of the lander. He collected pieces from the top and base of Turtle Rock before taking a panorama. The markers group nearby finds.',
+      refs:refs(9,'134:56:35',photo(9468,'First boulder'),photo(9476,'Turtle Rock'),photo(9477,'Panorama'),leg('15_lm_h')),
+      landmarks:[['14315–18 and 14320',[-36.1,66.7]],['Turtle Rock · 14312',[-44.2,74.8]],
+        ['Panorama',[-41.2,72.7]]]},
+    {name:'ALSEP · Alignment check',eva:2,p:[-172.2,48.4],time:['134:55:04','134:59:37'],
+      note:'While Mitchell explored Station H, Shepard walked back to check the central station’s alignment. His report fixes the visit in time. His exact vantage point is uncertain.',
+      refs:refs(9,'134:57:20',localMap),
+      landmarks:[['Shepard',[-172.2,48.4]],['Central station',[-173.4,51.9]]]},
+    {name:'Earth and the solar wind',eva:2,p:[-5.7,-2.1],time:['135:03:39','135:06:20'],
+      note:'Shepard photographed Earth from the ladder area and the foil southwest of Antares. Mitchell’s final frame, 9492, was accidental. The map groups neighboring camera positions.',
+      refs:refs(9,'135:03:39',photo(9189,'Earth'),photo(9198,'Solar wind foil'),photo(9492,'Last frame')),
+      landmarks:[['Earth · 9189–97',[-3.2,.2]],['Foil · 9198–9201',[-5.7,-2.1]],['9492',[-2.1,5.2]]]},
+    {name:'Golf and the “javelin”',eva:2,p:[-3.3,4.7],time:['135:08:20','135:21:50'],
+      note:'Shepard swung a six-iron near the cart. Later Mitchell threw the solar wind staff. The markers estimate where they stood. A window photograph shows a ball and the staff.',
+      refs:refs(9,'135:08:17',['Staff throw',alsj+'a14.clsout2.html#1352120'],photo(9337,'Window view')),
+      landmarks:[['First swing',[-3.3,4.7]],['Later swing',[-2.8,5.9]],['Staff throw',[-2.9,4.4]]]},
+    {name:'Antares · Final transfer',eva:2,p:[-4.1,.8],time:['135:24:23','135:35:42'],
+      note:'Shepard righted the TV camera and passed the remaining equipment and samples up to Mitchell. The return to the ladder follows the TV and activity records.',
+      refs:refs(9,'135:25:15',localMap),
+      landmarks:[['TV camera',[.7,22]],['Bag transfer',[-5.5,1]],['Ladder',[-4.1,.8]]]}
+  ];
+  registerWalkStops(14,stops);
+})();
