@@ -84,7 +84,9 @@ node moon-data/check.cjs
 node build-site.mjs
 ```
 
-The output contains only the runtime files and Cloudflare headers. Builds that receive `WORKERS_CI_COMMIT_SHA` add an `X-Luna-Commit` response header. Compare it with the expected GitHub revision after a deployment.
+The output contains only the runtime files and Cloudflare headers. The Cloudflare build setting `SKIP_DEPENDENCY_INSTALL=1` skips package installation. The deploy command, `node deploy-site.mjs`, uses the [Workers static assets API](https://developers.cloudflare.com/workers/static-assets/direct-upload/) with the managed build credentials. It uploads changed files and publishes the complete manifest after the uploads succeed. The script leaves the existing custom domain and Worker URL bindings in Cloudflare.
+
+Builds that receive `WORKERS_CI_COMMIT_SHA` add an `X-Luna-Commit` response header. Compare it with the expected GitHub revision after a deployment.
 
 ```sh
 git rev-parse origin/main
